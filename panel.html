@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panel de citas - Podología</title>
+  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <header>
+    <div class="header-container">
+      <h1>Podología Profesional</h1>
+      <nav>
+        <a href="index.html">Inicio</a>
+        <a href="cita.html">Reservar cita</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="panel-section">
+      <!-- LOGIN SOLO PARA LA PODÓLOGA -->
+      <div class="panel-card" id="login-card">
+        <h2>Acceso al Panel</h2>
+        <p>Solo para la podóloga</p>
+
+        <input type="text" id="userInput" placeholder="Usuario">
+        <input type="password" id="passInput" placeholder="Contraseña">
+        <button class="btn-hero" onclick="checkLogin()">Ingresar</button>
+        <p id="loginMsg" style="color:red; margin-top:10px;"></p>
+      </div>
+
+      <!-- PANEL DE CITAS OCULTO HASTA LOGIN -->
+      <div class="panel-card" id="panel-card" style="display:none;">
+        <h2>Panel de citas</h2>
+        <p>Visualiza todas las citas registradas</p>
+
+        <table id="tablaCitas">
+          <thead>
+            <tr>
+              <th>Nombre</th>
+              <th>Teléfono</th>
+              <th>Fecha</th>
+              <th>Hora</th>
+              <th>Servicio</th>
+              <th>Mensaje</th>
+            </tr>
+          </thead>
+          <tbody>
+            <!-- Aquí se cargan las citas con JS -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>&copy; 2025 Podología Profesional. Todos los derechos reservados.</p>
+  </footer>
+
+  <script>
+    const USERNAME = "Carito";  // Cambiar por el usuario real
+    const PASSWORD = "1972";       // Cambiar por la contraseña real
+    const apiURL = "https://script.google.com/macros/s/AKfycbyRwrvXtFgX_NZTARJ9VS0ByDcwA9q38PNv4WYfxet9skX8zzGe7I-SK1scXvuFcPCi/exec"; // Pega aquí la URL de tu Google Apps Script
+
+    function checkLogin() {
+      const usuario = document.getElementById("userInput").value;
+      const clave = document.getElementById("passInput").value;
+
+      if (usuario === USERNAME && clave === PASSWORD) {
+        document.getElementById("login-card").style.display = "none";
+        document.getElementById("panel-card").style.display = "block";
+        cargarCitas();
+      } else {
+        document.getElementById("loginMsg").textContent = "Usuario o contraseña incorrectos";
+      }
+    }
+
+    async function cargarCitas() {
+      try {
+        const response = await fetch(apiURL);
+        const citas = await response.json();
+
+        const tbody = document.querySelector("#tablaCitas tbody");
+        tbody.innerHTML = "";
+
+        citas.forEach(cita => {
+          const fila = document.createElement("tr");
+          fila.innerHTML = `
+            <td>${cita.nombre}</td>
+            <td>${cita.telefono}</td>
+            <td>${cita.fecha}</td>
+            <td>${cita.hora}</td>
+            <td>${cita.servicio}</td>
+            <td>${cita.mensaje}</td>
+          `;
+          tbody.appendChild(fila);
+        });
+      } catch (error) {
+        console.error("Error al cargar citas:", error);
+      }
+    }
+  </script>
+</body>
+</html>

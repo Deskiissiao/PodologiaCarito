@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reservar cita - Podología</title>
+  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <header>
+    <div class="header-container">
+      <h1>Podología Carito</h1>
+      <nav>
+        <a href="index.html">Inicio</a>
+        <a href="cita.html" class="btn-header">Reservar cita</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="form-section">
+      <div class="form-card">
+        <h2>Reservar cita</h2>
+        <p>Completa tus datos y agenda tu cita con nuestra podóloga.</p>
+
+        <form id="formCita" onsubmit="return reservarCita(event)">
+          <input id="nombre" type="text" placeholder="Nombre completo" required>
+          <input id="telefono" type="tel" placeholder="Teléfono" required>
+          <input type="date" id="fecha" required>
+          <input type="time" id="hora" required>
+          <select id="servicio" required>
+            <option value="">Selecciona un servicio</option>
+            <option value="Consulta">Consulta</option>
+            <option value="Tratamiento">Tratamiento</option>
+            <option value="Revisión">Revisión</option>
+          </select>
+          <textarea id="mensaje" placeholder="Mensaje adicional"></textarea>
+          <button type="submit" class="btn-hero">Reservar cita</button>
+        </form>
+
+        <p id="msg" style="margin-top:15px; font-weight:bold;"></p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>&copy; 2025 Podología Carito. Todos los derechos reservados.</p>
+  </footer>
+
+  <script>
+    const apiURL = "https://script.google.com/macros/s/AKfycbyRwrvXtFgX_NZTARJ9VS0ByDcwA9q38PNv4WYfxet9skX8zzGe7I-SK1scXvuFcPCi/exec"; // <- Pega aquí la URL de tu Google Apps Script
+
+    async function reservarCita(e) {
+      e.preventDefault();
+
+      const cita = {
+        nombre: document.getElementById("nombre").value,
+        telefono: document.getElementById("telefono").value,
+        fecha: document.getElementById("fecha").value,
+        hora: document.getElementById("hora").value,
+        servicio: document.getElementById("servicio").value,
+        mensaje: document.getElementById("mensaje").value
+      };
+
+      try {
+        const response = await fetch(apiURL, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify(cita)
+        });
+
+        const data = await response.json();
+
+        if (data.status === "ok") {
+          document.getElementById("msg").textContent =
+            "✅ Cita registrada para el " + cita.fecha + " a las " + cita.hora;
+          e.target.reset();
+        } else {
+          document.getElementById("msg").textContent =
+            "❌ Error al registrar la cita: " + data.message;
+        }
+
+      } catch (error) {
+        document.getElementById("msg").textContent =
+          "❌ Error al registrar la cita. Intenta de nuevo.";
+        console.error(error);
+      }
+
+      return false;
+    }
+  </script>
+</body>
+</html>
